@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Voice - Text to Speech Natural Indonesia</title>
+    
+    <!-- Fonts: Inter (Closest free alternative to San Francisco/Apple Font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons: FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS (for rapid Apple-style styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Config for Apple Aesthetic -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'apple-gray': '#F5F5F7',
+                        'apple-dark': '#1D1D1F',
+                        'apple-blue': '#0071E3',
+                        'apple-blue-hover': '#0077ED',
+                        'magic-purple': '#6366f1',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0,0,0,0.04)',
+                        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Apple-style specific overrides */
+        body {
+            background-color: #F5F5F7;
+            color: #1D1D1F;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Bento Grid Card Base */
+        .bento-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bento-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Glass Nav */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #1D1D1F 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-purple {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8; 
+        }
+
+        /* FAQ Accordion */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .faq-active .faq-content {
+            max-height: 500px;
+        }
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        .faq-active .faq-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- 0. Support CTA Floating -->
+    <a href="https://wa.me/6285832432237?text=Halo%20Admin,%20saya%20butuh%20bantuan%20tentang%20Magic%20Voice" target="_blank" class="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2 group">
+        <i class="fa-brands fa-whatsapp text-xl"></i>
+        <span class="font-medium text-sm hidden group-hover:block transition-all duration-300">Butuh Bantuan?</span>
+    </a>
+
+    <!-- 1. Header (Navigasi) -->
+    <nav class="glass-nav fixed w-full z-40 top-0 left-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-wave-square"></i>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight">Magic Voice</span>
+                </div>
+
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-600">
+                    <a href="#fitur" class="hover:text-black transition-colors">Fitur</a>
+                    <a href="#cara-kerja" class="hover:text-black transition-colors">Cara Kerja</a>
+                    <a href="#harga" class="hover:text-black transition-colors">Harga</a>
+                    <a href="#faq" class="hover:text-black transition-colors">FAQ</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden md:flex">
+                    <a href="#order" class="bg-black text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-gray-800 transition-colors">
+                        Pesan Sekarang
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-black focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-md absolute w-full border-b border-gray-100">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#fitur" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Fitur</a>
+                <a href="#cara-kerja" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Cara Kerja</a>
+                <a href="#harga" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Harga</a>
+                <a href="#order" class="block px-3 py-2 rounded-md text-base font-medium text-indigo-600 font-bold bg-indigo-50">Pesan Sekarang</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION (HSO) -->
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 text-center max-w-5xl mx-auto">
+        <div class="fade-in-up">
+            <span class="inline-block py-1 px-3 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-semibold uppercase tracking-wide mb-6">
+                New Release 2026
+            </span>
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-gray-900 mb-6 leading-tight">
+                Bikin Konten Tiap Hari <br>
+                <span class="text-gradient-purple">Tanpa Capek Rekam Suara.</span>
+            </h1>
+            <p class="text-xl text-gray-500 max-w-2xl mx-auto mb-8 font-light leading-relaxed">
+                Lupakan mic mahal dan rutinitas <i>take</i> vokal yang diulang-ulang. Sulap teks skrip kamu jadi audio jernih dan natural dalam hitungan detik.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-12">
+                <a href="#order" class="bg-apple-blue text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-apple-blue-hover transition-all shadow-lg hover:shadow-glow transform hover:-translate-y-1">
+                    Dapatkan Akses (Diskon 80%)
+                </a>
+                <a href="#cara-kerja" class="bg-white text-gray-900 border border-gray-200 px-8 py-4 rounded-full text-base font-medium hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-circle-play"></i> Lihat Demonya
+                </a>
+            </div>
+
+            <!-- Micro Story Teaser -->
+            <p class="text-sm text-gray-400 italic">
+                "Jujur aja, kadang hal yang paling bikin males ngonten itu pas bagian dubbing, kan?"
+            </p>
+        </div>
+    </section>
+
+    <!-- 3. BENTO GRID (Benefit & Features) -->
+    <section id="fitur" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-tight text-black">Lebih dari sekadar Text-to-Speech.</h2>
+                <p class="mt-4 text-lg text-gray-500">Didesain khusus untuk kreator konten Indonesia.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-[minmax(180px,auto)]">
+                
+                <!-- Benefit 1: Natural (Large) -->
+                <div class="bento-card md:col-span-2 lg:col-span-2 row-span-2 p-8 flex flex-col justify-between bg-gradient-to-br from-gray-50 to-white">
+                    <div>
+                        <div class="w-12 h-12 bg-black rounded-full flex items-center justify-center text-white mb-6">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Suara Natural & Manusiawi</h3>
+                        <p class="text-gray-500">Tidak terdengar kaku seperti robot. Intonasi mengalir, cocok untuk storytelling TikTok atau Reels.</p>
+                    </div>
+                    <div class="mt-8 bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-full w-2/3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Benefit 2: Sat Set -->
+                <div class="bento-card col-span-1 p-6 flex flex-col justify-center items-center text-center">
+                    <i class="fa-solid fa-bolt text-4xl text-yellow-500 mb-4"></i>
+                    <h3 class="text-lg font-bold">Produksi Sat-Set</h3>
+                    <p class="text-sm text-gray-500 mt-2">Hemat waktu berjam-jam. Script masuk, audio keluar.</p>
+                </div>
+
+                <!-- Benefit 3: Mobile Friendly -->
+                <div class="bento-card col-span-1 p-6 bg-black text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gray-800 rounded-full blur-2xl -mr-16 -mt-16 opacity-50"></div>
+                    <i class="fa-solid fa-mobile-screen-button text-3xl mb-4 text-gray-300"></i>
+                    <h3 class="text-lg font-bold">Akses via HP</h3>
+                    <p class="text-sm text-gray-400 mt-2">Kerja sambil rebahan? Bisa banget.</p>
+                </div>
+
+                <!-- Benefit 4: No Monthly Fee -->
+                <div class="bento-card md:col-span-2 p-8 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-red-500">Tanpa Langganan Bulanan</h3>
+                        <p class="text-gray-600 mt-2">Cukup bayar sekali di depan. Hemat jutaan rupiah per tahun.</p>
+                    </div>
+                    <div class="hidden sm:block text-5xl text-gray-200">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                    </div>
+                </div>
+
+                <!-- Benefit 5: Unlimited -->
+                <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 p-8 bg-indigo-600 text-white">
+                    <h3 class="text-2xl font-bold mb-2">Tanpa Limit Harian</h3>
+                    <p class="text-indigo-100">Bikin 100 konten sehari? Gas terus! Tidak ada kuota yang membatasi kreativitasmu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4, 5, 6, 7. STORY & PROBLEM (Combined for Flow) -->
+    <section class="py-20 bg-[#F5F5F7]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Origin Story -->
+            <div class="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100 mb-12">
+                <span class="text-indigo-600 font-semibold tracking-wider text-xs uppercase mb-2 block">The Reality</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-6">Kenapa Bikin Konten Itu Capek?</h2>
+                <div class="prose prose-lg text-gray-600">
+                    <p class="mb-4">
+                        Kita tahu banget rasanya. Udah nulis skrip bagus-bagus, giliran mau rekam suara... eh tetangga renovasi rumah, suara motor lewat terus, atau <i>mood</i> buat ngomong tiba-tiba hilang.
+                    </p>
+                    <p class="mb-4 font-medium text-gray-800">
+                        Akhirnya konten batal tayang dan algoritma akun makin nyungsep.
+                    </p>
+                    <p>
+                        Dari situ kita sadar. Bikin konten itu harusnya fokus ke <strong>ide dan eksekusi</strong>, bukan terjebak di hal teknis rekaman. Kreator butuh alat yang bisa 'ngomong' buat mereka dengan natural.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Validation & Transisi -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4">Dan inilah yang membuat peluang ini REAL…</h3>
+                    <p class="text-gray-600 mb-6">
+                        Coba perhatikan tren di TikTok atau Reels. Hampir semua video viral menggunakan format <i>voice over storytelling</i>. Market ini besar, dan kalau kamu masih manual, kamu akan tertinggal.
+                    </p>
+                    <div class="p-6 bg-red-50 rounded-2xl border border-red-100">
+                        <p class="text-red-800 font-medium italic">
+                            "Masa iya mau berhenti ngonten cuma gara-gara males rekam suara?"
+                        </p>
+                    </div>
+                </div>
+                <div class="bento-card p-8 bg-black text-white text-center">
+                    <p class="text-gray-400 text-sm uppercase tracking-widest mb-4">Solution</p>
+                    <h3 class="text-2xl font-bold mb-4">Sekarang, ada jalan yang jauh lebih cerdas.</h3>
+                    <p class="text-gray-300">Bayangkan cukup copy-paste teks, lalu BAM! Jadi suara.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. PRODUCT INTRO -->
+    <section class="py-20 bg-white text-center">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="mb-8 flex justify-center">
+                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg transform rotate-3">
+                    <i class="fa-solid fa-wand-magic-sparkles text-3xl text-white"></i>
+                </div>
+            </div>
+            <h2 class="text-4xl font-bold text-gray-900 mb-4">Perkenalkan, Magic Voice.</h2>
+            <p class="text-xl text-gray-500 mb-8">
+                Tools pengubah teks jadi voice over yang bikin proses bikin konten jadi super gampang, cepat, dan praktis.
+            </p>
+            <div class="bg-gray-100 rounded-xl p-6 md:p-10 border border-gray-200 inline-block w-full max-w-2xl relative overflow-hidden group">
+                <!-- Mockup UI -->
+                <div class="flex flex-col gap-4 text-left">
+                    <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+                    <div class="h-24 bg-white rounded-lg border border-gray-300 p-4 text-gray-400 text-sm">
+                        Ketik skrip kamu di sini...
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="h-10 w-full bg-indigo-600 rounded-lg flex items-center justify-center text-white font-medium text-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Generate Audio
+                        </div>
+                    </div>
+                </div>
+                <!-- Absolute overlay for effect -->
+                <div class="absolute inset-0 bg-gradient-to-t from-gray-100 via-transparent to-transparent opacity-50"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. CARA KERJA -->
+    <section id="cara-kerja" class="py-16 bg-[#F5F5F7]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Semudah 1-2-3</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="bento-card p-8">
+                    <span class="text-5xl font-bold text-gray-200 absolute top-4 right-4">01</span>
+                    <h3 class="text-xl font-bold mb-3 relative z-10">Paste Skrip</h3>
+                    <p class="text-gray-500 text-sm relative z-10">Siapkan teks narasi kontenmu. Tinggal paste ke dalam kotak dashboard.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bento-card p-8">
+                    <span class="text-5xl font-bold text-gray-200 absolute top-4 right-4">02</span>
+                    <h3 class="text-xl font-bold mb-3 relative z-10">Pilih Gaya</h3>
+                    <p class="text-gray-500 text-sm relative z-10">Pilih karakter suara & atur kecepatan agar terdengar pas dan mengalir.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bento-card p-8 bg-indigo-50 border-indigo-100">
+                    <span class="text-5xl font-bold text-indigo-100 absolute top-4 right-4">03</span>
+                    <h3 class="text-xl font-bold mb-3 text-indigo-900 relative z-10">Download</h3>
+                    <p class="text-indigo-700 text-sm relative z-10">Klik proses. Dalam hitungan detik, audio siap diunduh & diedit.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. BONUS STACKING -->
+    <section class="py-16 bg-white border-y border-gray-100">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="bg-black text-white rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+                <!-- Background decoration -->
+                <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-gray-900 to-black z-0"></div>
+                
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-bold mb-6">🎁 Bonus Spesial Hari Ini</h3>
+                    <div class="space-y-4 text-left max-w-lg mx-auto mb-8">
+                        <div class="flex items-center bg-gray-800 p-4 rounded-xl border border-gray-700">
+                            <i class="fa-solid fa-check-circle text-green-400 mr-4 text-xl"></i>
+                            <div>
+                                <p class="font-bold">Kumpulan Prompt Skrip Video Viral</p>
+                                <p class="text-xs text-gray-400">Senilai Rp 150.000</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center bg-gray-800 p-4 rounded-xl border border-gray-700">
+                            <i class="fa-solid fa-check-circle text-green-400 mr-4 text-xl"></i>
+                            <div>
+                                <p class="font-bold">Checklist Optimasi Hooks Konten</p>
+                                <p class="text-xs text-gray-400">Senilai Rp 99.000</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-lg font-medium">Total Value: <span class="text-green-400 font-bold line-through">Rp 249.000</span> (GRATIS)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. TESTIMONI -->
+    <section class="py-16 bg-[#F5F5F7] text-center">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8">Apa Kata Kreator?</h2>
+            <div class="bento-card p-12 bg-white">
+                <p class="text-gray-400 italic mb-4">"Coming Soon..."</p>
+                <p class="text-gray-600">Ribuan skrip telah berhasil diubah menjadi audio berkualitas. Ratusan kreator siap menghemat waktu produksi mereka. Giliran konten kamu yang bersuara!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 13. FAQ -->
+    <section id="faq" class="py-16 bg-white">
+        <div class="max-w-3xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-10">Sering Ditanyakan</h2>
+            
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="border-b border-gray-200 pb-4">
+                    <button class="flex justify-between items-center w-full text-left font-medium text-lg py-2 focus:outline-none" onclick="toggleFaq(this)">
+                        <span>Ini bayarnya langganan bulanan?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-gray-400 text-sm"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p class="text-gray-500 mt-2 pb-2">Nggak sama sekali! Kamu cukup bayar SATU KALI aja di depan. Aksesnya lifetime selama sistem dari Google Gemini membuka aksesnya.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="border-b border-gray-200 pb-4">
+                    <button class="flex justify-between items-center w-full text-left font-medium text-lg py-2 focus:outline-none" onclick="toggleFaq(this)">
+                        <span>Boleh dipakai buat jualan/affiliate?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-gray-400 text-sm"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p class="text-gray-500 mt-2 pb-2">Boleh banget! Lisensi Personal Use ini bebas kamu pakai untuk konten pribadi, video jualan, affiliate, sampai Youtube. Yang DILARANG cuma menjual ulang akses tools ini.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="border-b border-gray-200 pb-4">
+                    <button class="flex justify-between items-center w-full text-left font-medium text-lg py-2 focus:outline-none" onclick="toggleFaq(this)">
+                        <span>Gaptek, cuma punya HP. Bisa pakai?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-gray-400 text-sm"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p class="text-gray-500 mt-2 pb-2">Sangat bisa! Magic Voice dirancang mobile-friendly. Selama HP kamu ada internet, kamu bisa generate suara langsung dari browser.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 14. PRICING & FINAL CTA -->
+    <section id="order" class="py-20 bg-gray-900 text-white relative overflow-hidden">
+        <!-- Glow effects -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl bg-indigo-900 opacity-20 blur-[100px]"></div>
+
+        <div class="max-w-md mx-auto px-4 relative z-10 text-center">
+            <h2 class="text-3xl font-bold mb-2">Sekarang Giliran Kamu.</h2>
+            <p class="text-gray-400 mb-8">Promo spesial peluncuran ini bisa ditutup sewaktu-waktu.</p>
+
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-8 shadow-2xl">
+                <div class="mb-6">
+                    <p class="text-gray-400 text-sm line-through mb-1">Harga Normal Rp 499.000</p>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-sm font-medium bg-green-500 text-white px-2 py-1 rounded">HEMAT 80%</span>
+                    </div>
+                    <div class="mt-4 flex items-baseline justify-center text-white">
+                        <span class="text-2xl font-medium">Rp</span>
+                        <span class="text-6xl font-bold tracking-tight">99</span>
+                        <span class="text-xl font-medium text-gray-400">.000</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mt-2">Sekali Bayar. Akses Selamanya.</p>
+                </div>
+
+                <ul class="text-left space-y-3 mb-8 text-gray-300 text-sm">
+                    <li class="flex items-center"><i class="fa-solid fa-check text-indigo-400 mr-3"></i> Unlimited Characters</li>
+                    <li class="flex items-center"><i class="fa-solid fa-check text-indigo-400 mr-3"></i> 100+ Bahasa & Dialek</li>
+                    <li class="flex items-center"><i class="fa-solid fa-check text-indigo-400 mr-3"></i> Download MP3 Instan</li>
+                    <li class="flex items-center"><i class="fa-solid fa-check text-indigo-400 mr-3"></i> Bonus Prompt Viral</li>
+                </ul>
+
+                <a href="#" class="block w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-105 shadow-glow mb-4">
+                    AMBIL PROMO SEKARANG
+                </a>
+                
+                <p class="text-xs text-gray-500">Gunakan sekarang dan nikmati kemudian bikin voice over tanpa rekaman.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 15. FOOTER -->
+    <footer class="bg-white border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded bg-black flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-wave-square"></i>
+                </div>
+                <span class="font-bold text-gray-900">Magic Voice</span>
+            </div>
+            
+            <div class="text-sm text-gray-500">
+                Copyright © 2026 Magic Voice. All Rights Reserved.
+            </div>
+
+            <div class="flex gap-6 text-sm font-medium text-gray-600">
+                <a href="#" class="hover:text-black">Ketentuan</a>
+                <a href="#" class="hover:text-black">Privasi</a>
+                <a href="#" class="hover:text-black">Kontak</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Anti Right Click Modal -->
+    <div id="anti-copy-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white/90 backdrop-blur-xl rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300 border border-white/50 text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500 text-2xl animate-bounce">
+                <i class="fa-solid fa-hand"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Hayo mau ngapain? 👀</h3>
+            <p class="text-gray-600 mb-6">Kamu bisa kok punya landing page keren kaya gini!</p>
+            
+            <div class="flex flex-col gap-3">
+                <a href="https://bikinlandingpage.vercel.app" target="_blank" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+                    Buat Landing Page Keren Sekarang
+                </a>
+                <button onclick="closeAntiCopyModal()" class="text-gray-400 text-sm hover:text-gray-600 font-medium py-2">
+                    Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // FAQ Toggle Logic
+        function toggleFaq(button) {
+            const parent = button.parentElement;
+            parent.classList.toggle('faq-active');
+            
+            // Optional: Close others
+            // const allFaqs = document.querySelectorAll('.faq-active');
+            // allFaqs.forEach(faq => {
+            //     if (faq !== parent) faq.classList.remove('faq-active');
+            // });
+        }
+
+        // Smooth Scroll for Anchors
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                menu.classList.add('hidden'); // Close mobile menu on click
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Simple Intersection Observer for Fade In Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Add animation class to bento cards initially
+        document.querySelectorAll('.bento-card').forEach((el, index) => {
+            el.style.opacity = 0;
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = `all 0.6s ease-out ${index * 0.1}s`;
+            observer.observe(el);
+        });
+
+        // --- ANTI RIGHT CLICK LOGIC ---
+        const antiCopyModal = document.getElementById('anti-copy-modal');
+        const modalContent = antiCopyModal.querySelector('div');
+
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            openAntiCopyModal();
+        });
+
+        function openAntiCopyModal() {
+            antiCopyModal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                antiCopyModal.classList.remove('opacity-0', 'pointer-events-none');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAntiCopyModal() {
+            antiCopyModal.classList.add('opacity-0', 'pointer-events-none');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                antiCopyModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Close on click outside
+        antiCopyModal.addEventListener('click', (e) => {
+            if (e.target === antiCopyModal) {
+                closeAntiCopyModal();
+            }
+        });
+    </script>
+</body>
+</html>
